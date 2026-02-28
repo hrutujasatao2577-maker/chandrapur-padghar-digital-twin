@@ -13,6 +13,24 @@ import pandas as pd
 from modules.route_data import get_tower_locations
 
 
+class AnomalousSimulator:
+    """Helper to inject anomalous events into the simulation."""
+    @staticmethod
+    def get_tilt_scenario(km: float, scenario: str) -> float:
+        """Infects high tilt in certain regions during storms."""
+        if scenario == "Western Ghats Storm (High Wind)" and 580 <= km <= 630:
+            return random.uniform(2.5, 4.5)
+        return 0.0
+
+    @staticmethod
+    def get_hotspot_scenario(km: float, scenario: str) -> float:
+        """Injects thermal hotspots (e.g. faulty joint) to specific towers."""
+        # Randomly choose a few towers to be hotspots in 'Peak Summer'
+        if scenario == "Peak Summer (High Load, Hot Day)" and random.random() < 0.02:
+            return random.uniform(10, 25)
+        return 0.0
+
+
 class TowerModel:
     """Manages the full tower fleet and simulates live sensor readings."""
 
@@ -25,6 +43,10 @@ class TowerModel:
     def __init__(self, span_m: float = 400.0):
         self._towers = get_tower_locations(span_m=span_m)
         self._n = len(self._towers)
+        self.current_scenario = "Normal Operation"
+
+    def set_scenario(self, scenario: str):
+        self.current_scenario = scenario
 
     # ------------------------------------------------------------------
     # Static / structural data
@@ -80,8 +102,15 @@ class TowerModel:
         tc_b = round(ambient_temp + k_thermal * phase_b ** 2, 1)
 
         # Structural health
-        tilt_deg   = round(abs(rng.gauss(0.5, 0.6)), 2)   # mostly small, rarely >2
-        vibration  = round(abs(rng.gauss(2.0, 1.5)), 2)    # mm/s RMS
+        scenario_tilt = AnomalousSimulator.get_tilt_scenario(km, self.current_scenario)
+        tilt_deg   = round(abs(rng.gauss(0.5, 0.6)) + scenario_tilt, 2)
+        vibration  = round(abs(rng.gauss(2.0, 1.5)) * (1.5 if scenario_tilt > 0 else 1.0), 2)
+
+        # Thermal hotspot
+        hotspot_bonus = AnomalousSimulator.get_hotspot_scenario(km, self.current_scenario)
+        tc_r += hotspot_bonus
+        tc_y += hotspot_bonus
+        tc_b += hotspot_bonus
 
         # Ground clearance (simplified: tower height + elevation − max sag)
         tower_height = 40.0
@@ -89,9 +118,10 @@ class TowerModel:
         clearance    = round(tower_height - max_sag, 2)
 
         # Health score 0–100 (100 = perfect)
-        tilt_penalty = min(40, tilt_deg * 20)
-        vib_penalty  = min(30, vibration * 6)
-        health_score = round(max(0, 100 - tilt_penalty - vib_penalty), 1)
+        tilt_penalty = min(50, tilt_deg * 15)
+        vib_penalty  = min(30, vibration * 5)
+        thermal_penalty = max(0, (max(tc_r, tc_y, tc_b) - 65) * 2)
+        health_score = round(max(0, 100 - tilt_penalty - vib_penalty - thermal_penalty), 1)
 
         return {
             "tower_id":      tower_id,

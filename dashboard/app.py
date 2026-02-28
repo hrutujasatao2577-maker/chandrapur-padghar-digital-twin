@@ -41,27 +41,49 @@ st.set_page_config(
 # ── Custom CSS ──────────────────────────────────────────────────────────────
 st.markdown("""
 <style>
-  /* Dark gradient background */
-  .stApp { background: linear-gradient(135deg, #0d1117 0%, #161b22 100%); }
-
-  /* Card-style metric boxes */
-  div[data-testid="metric-container"] {
-    background: rgba(255,255,255,0.04);
-    border: 1px solid rgba(255,255,255,0.08);
-    border-radius: 12px;
-    padding: 12px 16px;
+  /* Premium Dark Mode Glassmorphism */
+  .stApp {
+    background: radial-gradient(circle at top right, #1e293b, #0f172a);
+    color: #f8fafc;
   }
 
-  /* Alert severity badges */
-  .badge-critical { background:#ff4b4b; color:white; border-radius:6px;
-                    padding:2px 8px; font-size:12px; font-weight:700; }
-  .badge-warning  { background:#ffa500; color:black; border-radius:6px;
-                    padding:2px 8px; font-size:12px; font-weight:700; }
-  .badge-ok       { background:#21c55d; color:black; border-radius:6px;
-                    padding:2px 8px; font-size:12px; font-weight:700; }
+  /* Glass Card Effect */
+  div[data-testid="metric-container"] {
+    background: rgba(255, 255, 255, 0.03) !important;
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.1) !important;
+    border-radius: 16px !important;
+    padding: 20px !important;
+    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+    transition: transform 0.3s ease, border-color 0.3s ease;
+  }
+  div[data-testid="metric-container"]:hover {
+    transform: translateY(-5px);
+    border-color: rgba(59, 130, 246, 0.5) !important;
+  }
 
-  /* Tab font */
-  button[data-baseweb="tab"] { font-size: 15px; font-weight: 600; }
+  /* Glow effects for alerts */
+  .badge-critical {
+    background: #ff4b4b;
+    box-shadow: 0 0 15px rgba(255, 75, 75, 0.6);
+    color: white; border-radius: 8px; padding: 4px 12px; font-size: 13px; font-weight: 800;
+  }
+  .badge-warning {
+    background: #fbbf24;
+    box-shadow: 0 0 15px rgba(251, 191, 36, 0.6);
+    color: #1e293b; border-radius: 8px; padding: 4px 12px; font-size: 13px; font-weight: 800;
+  }
+
+  /* Tab Styling */
+  button[data-baseweb="tab"] {
+    font-size: 16px !important;
+    font-weight: 700 !important;
+    color: #94a3b8 !important;
+  }
+  button[data-baseweb="tab"][aria-selected="true"] {
+    color: #3b82f6 !important;
+    border-bottom-color: #3b82f6 !important;
+  }
 </style>
 """, unsafe_allow_html=True)
 
@@ -109,6 +131,9 @@ def _init_backends():
     )
 
 sensors, engine, lidar, towers_model = _init_backends()
+
+# ── Dynamic scenario update ────────────────────────────────────────────────
+towers_model.set_scenario(scenario)
 
 # ── Live data snapshot ──────────────────────────────────────────────────────
 metrics    = sensors.get_real_time_metrics()
@@ -257,26 +282,30 @@ with tab_map:
             billboard=True,
         )
 
-        # ── Tower scatter layer ───────────────────────────────────────────
-        scatter_layer = pdk.Layer(
-            "ScatterplotLayer",
+        # ── 3D Tower Column Layer ───────────────────────────────────────────
+        # Representing towers as 3D columns whose height reflects their health
+        tower_df["elevation_height"] = 1000 + (tower_df["health_score"] * 10) 
+        
+        column_layer = pdk.Layer(
+            "ColumnLayer",
             tower_df,
             get_position=["lon", "lat"],
             get_fill_color="color",
-            get_radius="radius",
+            get_elevation="elevation_height",
+            radius=400,
+            elevation_scale=1,
             pickable=True,
             auto_highlight=True,
-            tooltip=True,
         )
 
         view_state = pdk.ViewState(
-            latitude=19.85, longitude=76.0, zoom=6, pitch=40, bearing=-10
+            latitude=19.85, longitude=76.0, zoom=6, pitch=45, bearing=-15
         )
 
         deck = pdk.Deck(
             map_style="mapbox://styles/mapbox/satellite-streets-v11",
             initial_view_state=view_state,
-            layers=[*line_layers, scatter_layer, text_layer],
+            layers=[*line_layers, column_layer, text_layer],
             tooltip={"text": "Tower {tower_id} | {km:.1f} km\nSection: {section}\nMax Temp: {max_temp_c}°C\nHealth: {health_score}%"},
         )
         st.pydeck_chart(deck, use_container_width=True)

@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AcouShield — Virtual Tactical Battlefield Simulation</title>
+  <meta name="description" content="Physics-based Virtual Combat Simulation of the AcouShield Gunshot Detection Wearable System." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="virtual_simulator.css" />
+</head>
+<body>
+
+  <!-- Top Tactical Nav -->
+  <header class="top-nav">
+    <div class="nav-left">
+      <div class="nav-brand">
+        <span class="crosshair-icon">⌖</span>
+        <div>
+          <div class="brand-title">ACOU<span class="text-cyan">SHIELD</span> <span class="badge-vsim">VIRTUAL SIMULATOR v2.4</span></div>
+          <div class="brand-sub">Physics-Based Ballistic Acoustics & TDOA Edge Processing Lab</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="nav-center">
+      <div class="status-indicator">
+        <span class="radar-dot"></span>
+        <span class="status-text">DSP ENGINE: <strong>ACTIVE (192 kHz)</strong></span>
+      </div>
+      <div class="telemetry-pill">
+        <span>SPEED OF SOUND: <strong id="val-sound-speed">346.2 m/s</strong></span>
+      </div>
+      <div class="telemetry-pill">
+        <span>PROCESSING LATENCY: <strong id="val-latency" class="text-green">&lt; 4.2 ms</strong></span>
+      </div>
+    </div>
+
+    <div class="nav-right">
+      <button id="btn-audio-toggle" class="btn-tactical btn-audio">
+        <span id="audio-icon">🔊</span> <span id="audio-text">AUDIO ON</span>
+      </button>
+      <a href="blueprint.html" class="btn-tactical btn-back">
+        📋 STARTUP BLUEPRINT & BOM
+      </a>
+    </div>
+  </header>
+
+  <!-- Main Simulator Layout -->
+  <div class="sim-container">
+
+    <!-- LEFT PANEL: TACTICAL BATTLEFIELD & SCENARIOS -->
+    <section class="panel panel-left">
+      <div class="panel-header">
+        <div class="panel-title"><span class="icon">🗺️</span> 2.5D TACTICAL BATTLEFIELD</div>
+        <div class="panel-badges">
+          <span class="badge-tag" id="scenario-tag">SCENARIO: URBAN AMBUSH</span>
+          <span class="badge-coords" id="shooter-coords-badge">R: 340m | AZ: 045° | EL: +12°</span>
+        </div>
+      </div>
+
+      <!-- Battlefield Canvas Wrap -->
+      <div class="canvas-wrapper">
+        <canvas id="battlefield-canvas"></canvas>
+        
+        <!-- Interactive Overlay Hints -->
+        <div class="canvas-hud-overlay">
+          <div class="hud-corner hud-top-left">
+            <span class="hud-metric-label">SECTOR</span>
+            <span class="hud-metric-value">ALPHA-GRID 04</span>
+          </div>
+          <div class="hud-corner hud-top-right">
+            <span class="hud-metric-label">CLICK MAP TO</span>
+            <span class="hud-metric-value text-amber">RELOCATE SHOOTER</span>
+          </div>
+          <div class="hud-corner hud-bottom-left">
+            <span class="hud-metric-label">PROPAGATION MODE</span>
+            <span class="hud-metric-value" id="hud-sim-speed">REAL-TIME (1.0x)</span>
+          </div>
+          <div class="hud-corner hud-bottom-right">
+            <span class="hud-metric-label">SQUAD MESH</span>
+            <span class="hud-metric-value text-cyan">4 NODES SYNCED</span>
+          </div>
+        </div>
+
+        <!-- Simulation Progress / Shockwave Bar -->
+        <div class="sim-timeline-bar">
+          <div class="timeline-fill" id="timeline-progress"></div>
+          <div class="timeline-markers">
+            <span class="t-mark" style="left: 0%">TRIGGER</span>
+            <span class="t-mark" style="left: 30%">MACH CONE</span>
+            <span class="t-mark" style="left: 65%">MIC CONTACT</span>
+            <span class="t-mark" style="left: 100%">TDOA SOLVED</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Combat Controls & Weapon Selection -->
+      <div class="combat-controls">
+        <div class="ctrl-row">
+          <button id="btn-fire" class="btn-fire-primary">
+            <span class="btn-fire-pulse"></span>
+            <span class="btn-icon">⚡</span>
+            <span>FIRE TEST ROUND</span>
+            <small>(SPACEBAR)</small>
+          </button>
+          
+          <button id="btn-burst" class="btn-tactical btn-burst">
+            <span>🔥 3-ROUND BURST</span>
+          </button>
+
+          <button id="btn-slowmo" class="btn-tactical btn-slowmo">
+            <span id="slowmo-icon">⏱️</span> <span id="slowmo-text">SLOW-MO 0.1x</span>
+          </button>
+
+          <button id="btn-reset-map" class="btn-tactical">
+            <span>↺ RESET MAP</span>
+          </button>
+        </div>
+
+        <!-- Scenario Selection Pills -->
+        <div class="scenarios-bar">
+          <span class="bar-title">TACTICAL PRESETS:</span>
+          <button class="pill-scenario active" data-scenario="urban_sniper">
+            🏢 Urban 4th-Floor Sniper (340m, +12°)
+          </button>
+          <button class="pill-scenario" data-scenario="close_ambush">
+            🌲 Jungle Concealed AK-47 (95m, 0°)
+          </button>
+          <button class="pill-scenario" data-scenario="long_range">
+            ⛰️ Long-Range .50 BMG (820m, +18°)
+          </button>
+          <button class="pill-scenario" data-scenario="false_alarm">
+            🎆 False Alarm: Firecracker (18m)
+          </button>
+          <button class="pill-scenario" data-scenario="moving_threat">
+            🚗 Drive-By Moving Hostile
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT PANEL: SENSORS, OSCILLOSCOPE, HUD & ALGORITHMS -->
+    <section class="panel panel-right">
+      
+      <!-- TOP RIGHT: ACOUSHIELD OLED WRIST HUD -->
+      <div class="subpanel hud-subpanel">
+        <div class="subpanel-header">
+          <div class="panel-title"><span class="icon">📟</span> TACTICAL WRIST DISPLAY (OLED HUD)</div>
+          <span class="live-dot-wrap"><span class="dot-live"></span> REAL-TIME</span>
+        </div>
+
+        <div class="wrist-device-mockup">
+          <div class="oled-screen" id="oled-screen">
+            
+            <!-- Left: Rotating Threat Vector Compass -->
+            <div class="compass-wrap">
+              <div class="compass-dial" id="compass-dial">
+                <div class="compass-ring"></div>
+                <div class="compass-axis north">N</div>
+                <div class="compass-axis east">E</div>
+                <div class="compass-axis south">S</div>
+                <div class="compass-axis west">W</div>
+                <div class="threat-needle" id="threat-needle">
+                  <div class="needle-head"></div>
+                  <div class="needle-tail"></div>
+                  <div class="needle-core"></div>
+                </div>
+              </div>
+              <div class="clock-bearing" id="clock-bearing">1:30 O'CLOCK</div>
+            </div>
+
+            <!-- Right: Telemetry & Threat Classification Readout -->
+            <div class="telemetry-readout">
+              <div class="threat-alert-banner" id="threat-alert-banner">
+                <span class="blink-tag">⚡ THREAT IDENTIFIED</span>
+                <span id="threat-callsign">CALIBER: 7.62x54mm SVD</span>
+              </div>
+
+              <div class="metrics-grid">
+                <div class="m-cell">
+                  <div class="m-lbl">BEARING</div>
+                  <div class="m-val text-cyan" id="disp-azimuth">045.2°</div>
+                  <div class="m-sub" id="disp-az-err">ERR: ±0.8°</div>
+                </div>
+                <div class="m-cell">
+                  <div class="m-lbl">ELEVATION</div>
+                  <div class="m-val text-amber" id="disp-elevation">+12.0°</div>
+                  <div class="m-sub" id="disp-el-err">ERR: ±1.1°</div>
+                </div>
+                <div class="m-cell">
+                  <div class="m-lbl">DISTANCE</div>
+                  <div class="m-val text-green" id="disp-range">338 m</div>
+                  <div class="m-sub" id="disp-range-acc">ACC: 99.4%</div>
+                </div>
+                <div class="m-cell">
+                  <div class="m-lbl">EDGE LATENCY</div>
+                  <div class="m-val text-cyan" id="disp-latency">3.1 ms</div>
+                  <div class="m-sub">SPEC &lt; 500ms</div>
+                </div>
+              </div>
+
+              <div class="haptic-status-row">
+                <span class="haptic-label">HAPTIC MOTOR:</span>
+                <div class="haptic-bars" id="haptic-indicator">
+                  <span class="hbar"></span><span class="hbar"></span><span class="hbar"></span><span class="hbar"></span><span class="hbar"></span>
+                </div>
+                <span class="haptic-text" id="haptic-desc">PULSE READY</span>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- MIDDLE RIGHT: 4-CHANNEL I2S OSCILLOSCOPE -->
+      <div class="subpanel osc-subpanel">
+        <div class="subpanel-header">
+          <div class="panel-title"><span class="icon">📊</span> 4-CHANNEL I²S MEMS OSCILLOSCOPE</div>
+          <div class="osc-legend">
+            <span class="leg-ch ch1">CH1: L.SHOULDER</span>
+            <span class="leg-ch ch2">CH2: R.SHOULDER</span>
+            <span class="leg-ch ch3">CH3: L.CHEST</span>
+            <span class="leg-ch ch4">CH4: R.CHEST</span>
+          </div>
+        </div>
+
+        <div class="osc-canvas-wrapper">
+          <canvas id="oscilloscope-canvas"></canvas>
+          <div class="osc-time-delta-overlay" id="delta-t-overlay">
+            <span class="delta-tag">Δt₁₂: +148.2 μs</span>
+            <span class="delta-tag">Δt₁₃: +291.6 μs</span>
+            <span class="delta-tag">Δt₁₄: +412.0 μs</span>
+          </div>
+        </div>
+
+        <div class="dsp-info-bar">
+          <div class="dsp-stat">
+            <span class="label">SAMPLE RATE:</span>
+            <span class="val">192,000 Hz (24-bit I²S)</span>
+          </div>
+          <div class="dsp-stat">
+            <span class="label">ALGORITHM:</span>
+            <span class="val text-cyan">GCC-PHAT + Whitham N-Wave Fit</span>
+          </div>
+          <div class="dsp-stat">
+            <span class="label">SNR:</span>
+            <span class="val text-green" id="dsp-snr">24.5 dB (Clean)</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- BOTTOM RIGHT: ALGORITHM & SENSORS CONFIG -->
+      <div class="subpanel config-subpanel">
+        <div class="subpanel-header">
+          <div class="panel-title"><span class="icon">⚙️</span> ACOUSTIC ENVIRONMENT & SENSOR GEOMETRY</div>
+          <span class="badge-mini">STM32H7 CORTEX-M7</span>
+        </div>
+
+        <div class="config-grid">
+          <div class="cfg-item">
+            <label for="slider-temp">TEMPERATURE (°C): <strong id="val-temp">25°C</strong></label>
+            <input type="range" id="slider-temp" min="-20" max="50" value="25" />
+          </div>
+          <div class="cfg-item">
+            <label for="slider-humidity">HUMIDITY (%): <strong id="val-humidity">50%</strong></label>
+            <input type="range" id="slider-humidity" min="10" max="95" value="50" />
+          </div>
+          <div class="cfg-item">
+            <label for="select-caliber">WEAPON CALIBER:</label>
+            <select id="select-caliber" class="tactical-select">
+              <option value="7.62x54mm_SVD">7.62x54mm SVD / Dragunov Sniper (850 m/s)</option>
+              <option value="7.62x39mm_AK47">7.62x39mm AK-47 Assault Rifle (715 m/s)</option>
+              <option value="5.56x45mm_NATO">5.56x45mm INSAS / M4 Carbine (910 m/s)</option>
+              <option value="12.7x99mm_50BMG">12.7x99mm .50 BMG Heavy Anti-Material (890 m/s)</option>
+              <option value="false_cracker">Diwali Firecracker / Thunder (Subsonic)</option>
+            </select>
+          </div>
+          <div class="cfg-item">
+            <label for="slider-elevation">SHOOTER ELEVATION: <strong id="val-elevation">+12 m</strong></label>
+            <input type="range" id="slider-elevation" min="-5" max="30" value="12" />
+          </div>
+        </div>
+
+        <!-- Squad Cooperative Triangulation Status -->
+        <div class="squad-mesh-card">
+          <div class="squad-mesh-title">
+            <span>📡 SQUAD COOPERATIVE MESH NETWORK (BLE 5.2)</span>
+            <span class="mesh-freq">2.4 GHz · AES-128</span>
+          </div>
+          <div class="squad-nodes-list">
+            <div class="squad-node active">
+              <span class="node-id">ALPHA-01 (YOU)</span>
+              <span class="node-status text-green">PRIMARY SENSOR</span>
+              <span class="node-metric">AZ: 045° | 340m</span>
+            </div>
+            <div class="squad-node">
+              <span class="node-id">BRAVO-02 (35m W)</span>
+              <span class="node-status text-cyan">RELAYED (4ms)</span>
+              <span class="node-metric">AZ: 052° | 362m</span>
+            </div>
+            <div class="squad-node">
+              <span class="node-id">CHARLIE-03 (45m N)</span>
+              <span class="node-status text-cyan">RELAYED (6ms)</span>
+              <span class="node-metric">AZ: 039° | 305m</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+    </section>
+
+  </div>
+
+  <!-- Bottom Quick Status Bar -->
+  <footer class="bottom-bar">
+    <div class="bbar-item">
+      <span class="bbar-key">SYSTEM:</span>
+      <span class="bbar-val">AcouShield TDOA Wearable Sub-Millisecond Locator</span>
+    </div>
+    <div class="bbar-item">
+      <span class="bbar-key">COMPLIANCE:</span>
+      <span class="bbar-val text-green">iDEX DISC-11 SPECIFICATION READY</span>
+    </div>
+    <div class="bbar-item">
+      <span class="bbar-key">INDIGENOUS CONTENT:</span>
+      <span class="bbar-val text-cyan">100% SOURCED IN INDIA (NavIC / SPH0645 / STM32H7)</span>
+    </div>
+    <div class="bbar-item bbar-right">
+      <span class="bbar-key">HOTKEYS:</span>
+      <span class="bbar-val">[SPACE] Fire Round &nbsp;|&nbsp; [M] Mute Audio &nbsp;|&nbsp; [S] Slow-Mo Toggle</span>
+    </div>
+  </footer>
+
+  <!-- Simulation JS Logic -->
+  <script src="virtual_simulator.js"></script>
+</body>
+</html>

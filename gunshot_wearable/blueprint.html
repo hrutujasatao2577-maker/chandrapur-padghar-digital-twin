@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Gunshot Detection Wearable — Startup Blueprint</title>
+  <meta name="description" content="Indigenous Indian gunshot-detection wearable startup cost estimation, BOM, and product breakdown."/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+
+<canvas id="bg-canvas"></canvas>
+
+<!-- NAV -->
+<nav class="nav">
+  <div class="nav-brand">
+    <div class="brand-icon">🎯</div>
+    <div>
+      <div class="brand-name">AcouShield</div>
+      <div class="brand-sub">Gunshot Detection Wearable</div>
+    </div>
+  </div>
+  <div class="nav-pills">
+    <a href="#hero"       class="pill active">Overview</a>
+    <a href="#how"        class="pill">Physics</a>
+    <a href="#bom"        class="pill">BOM & Cost</a>
+    <a href="#arch"       class="pill">Architecture</a>
+    <a href="#timeline"   class="pill">Timeline</a>
+    <a href="#market"     class="pill">Market</a>
+    <a href="virtual_simulator.html" class="pill" style="color:var(--cyan);background:rgba(0,229,255,0.15);border:1px solid rgba(0,229,255,0.3);font-weight:700;">🎮 Virtual Simulator</a>
+  </div>
+  <div class="nav-badge">
+    <span class="dot"></span> iDEX Ready
+  </div>
+</nav>
+
+<main>
+
+<!-- ═══ HERO ═══ -->
+<section class="hero" id="hero">
+  <div class="hero-left">
+    <div class="hero-tag">🇮🇳 Made in India · Defence Tech Startup</div>
+    <h1 class="hero-title">Gunshot Detection<br/><span class="grad">Wearable System</span></h1>
+    <p class="hero-desc">
+      Tells a soldier WHERE a shot came from — bearing, distance, threat type —
+      in under 500ms. 100× cheaper than imported Boomerang system.
+      Built entirely from components available in India.
+    </p>
+
+    <div style="margin-bottom: 24px;">
+      <a href="virtual_simulator.html" class="btn-sim" style="text-decoration:none;display:inline-flex;align-items:center;gap:8px;font-size:0.95rem;padding:12px 28px;box-shadow:0 0 24px rgba(0,229,255,0.35);">
+        <span>🎮 LAUNCH VIRTUAL COMBAT SIMULATION</span>
+        <span>→</span>
+      </a>
+    </div>
+
+    <div class="hero-compare">
+      <div class="compare-card imported">
+        <div class="compare-label">US Boomerang</div>
+        <div class="compare-price">₹40,00,000</div>
+        <div class="compare-note">per unit · imported · GPS-dependent</div>
+      </div>
+      <div class="compare-vs">VS</div>
+      <div class="compare-card ours">
+        <div class="compare-label">AcouShield 🇮🇳</div>
+        <div class="compare-price">₹40,000</div>
+        <div class="compare-note">per unit · indigenous · NavIC-enabled</div>
+      </div>
+    </div>
+
+    <div class="hero-stats">
+      <div class="hstat"><div class="hstat-n" data-target="100">0</div><div class="hstat-u">×</div><div class="hstat-l">Cheaper than imports</div></div>
+      <div class="hstat"><div class="hstat-n" data-target="500">0</div><div class="hstat-u">ms</div><div class="hstat-l">Response time</div></div>
+      <div class="hstat"><div class="hstat-n" data-target="800">0</div><div class="hstat-u">m</div><div class="hstat-l">Detection range</div></div>
+      <div class="hstat"><div class="hstat-n" data-target="6">0</div><div class="hstat-u">mo</div><div class="hstat-l">To prototype</div></div>
+    </div>
+  </div>
+
+  <div class="hero-right">
+    <div class="device-mockup">
+      <div class="vest-diagram">
+        <div class="vest-body">
+          <div class="vest-label">SOLDIER VEST</div>
+          <div class="mic mic-tl" id="mic1" title="MIC 1 – Left Shoulder">
+            <div class="mic-icon">🎙</div><div class="mic-tag">MIC 1</div>
+          </div>
+          <div class="mic mic-tr" id="mic2" title="MIC 2 – Right Shoulder">
+            <div class="mic-icon">🎙</div><div class="mic-tag">MIC 2</div>
+          </div>
+          <div class="mic mic-bl" id="mic3" title="MIC 3 – Left Chest">
+            <div class="mic-icon">🎙</div><div class="mic-tag">MIC 3</div>
+          </div>
+          <div class="mic mic-br" id="mic4" title="MIC 4 – Right Chest">
+            <div class="mic-icon">🎙</div><div class="mic-tag">MIC 4</div>
+          </div>
+          <div class="proc-unit">
+            <div class="proc-icon">⚡</div>
+            <div class="proc-label">STM32H743</div>
+            <div class="proc-sub">480 MHz · TDOA Engine</div>
+          </div>
+        </div>
+        <div class="wrist-unit">
+          <div class="wrist-screen">
+            <div class="wrist-line bearing-line" id="bearing-display">↑ 045°</div>
+            <div class="wrist-line dist-line" id="dist-display">320 m</div>
+            <div class="wrist-line type-line" id="type-display">⚠ SNIPER NE</div>
+            <div class="wrist-line time-line">0.3 sec ago</div>
+          </div>
+          <div class="wrist-label">WRIST DISPLAY</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ HOW IT WORKS ═══ -->
+<section class="section dark" id="how">
+  <div class="sec-header">
+    <div class="sec-tag">Physics</div>
+    <h2>How TDOA Localization Works</h2>
+    <p>Time Difference of Arrival — the same math that powers submarine TMA, now in a wearable</p>
+  </div>
+
+  <div class="tdoa-layout">
+    <div class="tdoa-canvas-wrap">
+      <canvas id="tdoa-canvas" width="420" height="420"></canvas>
+      <div class="tdoa-controls">
+        <button class="btn-sim" id="fire-btn">🔫 Simulate Gunshot</button>
+        <div class="sim-info" id="sim-info">Click button to simulate</div>
+      </div>
+    </div>
+    <div class="tdoa-explain">
+      <div class="explain-step" id="es1">
+        <div class="es-num">01</div>
+        <div class="es-body">
+          <h4>Sound Emitted</h4>
+          <p>A gunshot emits a pressure wave. Sound travels at <strong>343 m/s</strong> in air (varies with temperature).</p>
+        </div>
+      </div>
+      <div class="explain-step" id="es2">
+        <div class="es-num">02</div>
+        <div class="es-body">
+          <h4>4 Mics Detect at Different Times</h4>
+          <p>Each microphone on the vest receives the wave at a <strong>slightly different microsecond</strong> — the nearest mic first.</p>
+        </div>
+      </div>
+      <div class="explain-step" id="es3">
+        <div class="es-num">03</div>
+        <div class="es-body">
+          <h4>GCC-PHAT Algorithm</h4>
+          <p>Generalized Cross-Correlation with Phase Transform finds the exact time delay between each mic pair. 4 mics → 6 pairs → overdetermined system.</p>
+          <div class="formula">d = c × Δt &nbsp;→&nbsp; bearing = atan2(Δy, Δx)</div>
+        </div>
+      </div>
+      <div class="explain-step" id="es4">
+        <div class="es-num">04</div>
+        <div class="es-body">
+          <h4>Bearing + Range Output</h4>
+          <p>Least-squares solve gives <strong>azimuth ±5°</strong> and <strong>range ±15%</strong> in under 500ms. Sent to wrist display via BLE.</p>
+        </div>
+      </div>
+      <div class="explain-step" id="es5">
+        <div class="es-num">05</div>
+        <div class="es-body">
+          <h4>ML Classifier Filters Noise</h4>
+          <p>A tiny CNN (100KB) distinguishes gunshot from car backfire, thunder, explosion. Trained on <strong>Indian environment noise</strong>.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ BOM & COST ═══ -->
+<section class="section" id="bom">
+  <div class="sec-header">
+    <div class="sec-tag">Bill of Materials</div>
+    <h2>Every Component, Every Rupee</h2>
+    <p>All components sourced from India — no foreign vendor dependency for production</p>
+  </div>
+
+  <div class="bom-layout">
+    <div class="bom-table-wrap">
+      <table class="bom-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Component</th>
+            <th>Part Number</th>
+            <th>Function</th>
+            <th>Source in India</th>
+            <th>Cost (₹)</th>
+            <th>Qty</th>
+            <th>Total (₹)</th>
+          </tr>
+        </thead>
+        <tbody id="bom-tbody">
+          <!-- filled by JS -->
+        </tbody>
+        <tfoot>
+          <tr class="bom-total-row">
+            <td colspan="7"><strong>TOTAL BOM COST per unit</strong></td>
+            <td><strong id="bom-total">₹7,650</strong></td>
+          </tr>
+          <tr class="bom-margin-row">
+            <td colspan="7">Selling price (pilot)</td>
+            <td class="sell-price">₹40,000</td>
+          </tr>
+          <tr class="bom-margin-row">
+            <td colspan="7">Gross margin</td>
+            <td class="margin-val">81%</td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+
+    <div class="cost-visual">
+      <h3>Cost Breakdown</h3>
+      <canvas id="pie-chart" width="280" height="280"></canvas>
+      <div class="pie-legend" id="pie-legend"></div>
+
+      <div class="cost-scale">
+        <h4>Cost at Scale</h4>
+        <div class="scale-rows" id="scale-rows">
+          <!-- filled by JS -->
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ ARCHITECTURE ═══ -->
+<section class="section dark" id="arch">
+  <div class="sec-header">
+    <div class="sec-tag">System Design</div>
+    <h2>Full System Architecture</h2>
+    <p>From microphone to wrist display — every data flow explained</p>
+  </div>
+
+  <div class="arch-flow">
+    <div class="arch-node" style="--clr:#00e5ff">
+      <div class="anode-icon">🎙️</div>
+      <div class="anode-title">4× MEMS Mic</div>
+      <div class="anode-spec">SPH0645 · I²S · 96kHz sample</div>
+      <div class="anode-detail">Synchronized sampling — all 4 mics captured at exactly the same clock tick (&lt;1μs jitter)</div>
+    </div>
+    <div class="arch-arr">→</div>
+    <div class="arch-node" style="--clr:#6c63ff">
+      <div class="anode-icon">⚡</div>
+      <div class="anode-title">STM32H743</div>
+      <div class="anode-spec">480MHz Cortex-M7 · FPU · DSP</div>
+      <div class="anode-detail">Runs GCC-PHAT TDOA + ML classifier in real-time. Uses CMSIS-DSP library for FFT acceleration</div>
+    </div>
+    <div class="arch-arr">→</div>
+    <div class="arch-node" style="--clr:#00e676">
+      <div class="anode-icon">🧠</div>
+      <div class="anode-title">ML Classifier</div>
+      <div class="anode-spec">TF Lite · 100KB · &lt;5ms</div>
+      <div class="anode-detail">MobileNet-tiny CNN on 32×32 Mel spectrogram. Classifies: gunshot / explosion / backfire / thunder / ambient</div>
+    </div>
+    <div class="arch-arr">→</div>
+    <div class="arch-node" style="--clr:#ffd740">
+      <div class="anode-icon">📡</div>
+      <div class="anode-title">nRF52840 BLE</div>
+      <div class="anode-spec">BLE 5.0 Mesh · &lt;10ms latency</div>
+      <div class="anode-detail">Squad mesh network — every soldier's vest shares detections. Range 100m through walls, 400m open</div>
+    </div>
+    <div class="arch-arr">→</div>
+    <div class="arch-node" style="--clr:#9b4dff">
+      <div class="anode-icon">📟</div>
+      <div class="anode-title">Wrist Display</div>
+      <div class="anode-spec">OLED 128×64 · Haptic · Buzzer</div>
+      <div class="anode-detail">Shows bearing arrow, range estimate, threat type. Haptic vibration pattern for eyes-busy situations</div>
+    </div>
+  </div>
+
+  <div class="ml-box">
+    <h3>🧠 ML Classifier — What It Filters Out</h3>
+    <div class="ml-grid">
+      <div class="ml-item accept">
+        <div class="ml-icon">✅</div>
+        <div class="ml-label">AK-47 / INSAS</div>
+        <div class="ml-conf">98.2%</div>
+      </div>
+      <div class="ml-item accept">
+        <div class="ml-icon">✅</div>
+        <div class="ml-label">Sniper Rifle</div>
+        <div class="ml-conf">97.8%</div>
+      </div>
+      <div class="ml-item accept">
+        <div class="ml-icon">✅</div>
+        <div class="ml-label">Pistol / SMG</div>
+        <div class="ml-conf">96.4%</div>
+      </div>
+      <div class="ml-item reject">
+        <div class="ml-icon">❌</div>
+        <div class="ml-label">Car Backfire</div>
+        <div class="ml-conf">Rejected</div>
+      </div>
+      <div class="ml-item reject">
+        <div class="ml-icon">❌</div>
+        <div class="ml-label">Thunder</div>
+        <div class="ml-conf">Rejected</div>
+      </div>
+      <div class="ml-item reject">
+        <div class="ml-icon">❌</div>
+        <div class="ml-label">Door Slam</div>
+        <div class="ml-conf">Rejected</div>
+      </div>
+    </div>
+    <div class="ml-note">Training data: GunshotDataset (18k samples) + DRDO range recordings + Indian environment noise augmentation</div>
+  </div>
+</section>
+
+<!-- ═══ TIMELINE ═══ -->
+<section class="section" id="timeline">
+  <div class="sec-header">
+    <div class="sec-tag">6-Month Roadmap</div>
+    <h2>From Idea to Prototype</h2>
+    <p>Concrete month-by-month milestones with First 30 Days action plan</p>
+  </div>
+
+  <div class="timeline-wrap">
+    <div class="tl-month" id="tl1">
+      <div class="tl-dot" style="--c:#00e5ff"></div>
+      <div class="tl-card">
+        <div class="tl-mon-label">Month 1</div>
+        <h4>Electronics Foundation</h4>
+        <ul>
+          <li>Order all BOM components (₹15,000 breadboard kit)</li>
+          <li>Wire 4 SPH0645 mics to STM32 Nucleo board</li>
+          <li>Achieve &lt;1μs sync between all 4 mic channels</li>
+          <li>Record first TDOA measurement with a handclap</li>
+        </ul>
+        <div class="tl-cost">Budget: ₹20,000</div>
+      </div>
+    </div>
+    <div class="tl-month" id="tl2">
+      <div class="tl-dot" style="--c:#6c63ff"></div>
+      <div class="tl-card">
+        <div class="tl-mon-label">Month 2</div>
+        <h4>Algorithm & ML</h4>
+        <ul>
+          <li>GCC-PHAT TDOA running on STM32 in real-time</li>
+          <li>Download GunshotDataset → train CNN on Google Colab (free)</li>
+          <li>Export TF Lite model (&lt;100KB) → deploy on STM32</li>
+          <li>Validate bearing at open ground with crackers</li>
+        </ul>
+        <div class="tl-cost">Budget: ₹10,000</div>
+      </div>
+    </div>
+    <div class="tl-month" id="tl3">
+      <div class="tl-dot" style="--c:#00e676"></div>
+      <div class="tl-card">
+        <div class="tl-mon-label">Month 3</div>
+        <h4>PCB + BLE Integration</h4>
+        <ul>
+          <li>Custom 4-layer PCB design (KiCad, free software)</li>
+          <li>Order from PCBWay (₹3,000 for 5 boards)</li>
+          <li>BLE mesh squad network — 5 units talking</li>
+          <li>Wrist OLED display firmware</li>
+        </ul>
+        <div class="tl-cost">Budget: ₹30,000</div>
+      </div>
+    </div>
+    <div class="tl-month" id="tl4">
+      <div class="tl-dot" style="--c:#ffd740"></div>
+      <div class="tl-card">
+        <div class="tl-mon-label">Month 4</div>
+        <h4>Vest Integration & Field Test</h4>
+        <ul>
+          <li>Mic placement in ballistic vest fabric</li>
+          <li>IP67 weatherproof enclosure (3D printed PETG)</li>
+          <li>72-hour battery life test</li>
+          <li>Field trial: 5 volunteers, open ground, firecracker tests</li>
+        </ul>
+        <div class="tl-cost">Budget: ₹25,000</div>
+      </div>
+    </div>
+    <div class="tl-month" id="tl5">
+      <div class="tl-dot" style="--c:#ff9800"></div>
+      <div class="tl-card">
+        <div class="tl-mon-label">Month 5</div>
+        <h4>Military Submission</h4>
+        <ul>
+          <li>Submit to Indian Army R&amp;D evaluation</li>
+          <li>iDEX DISC application (up to ₹1.5 crore grant)</li>
+          <li>DRDO NPOL partnership MOU</li>
+          <li>File provisional patent (₹1,750 govt fee)</li>
+        </ul>
+        <div class="tl-cost">Budget: ₹15,000</div>
+      </div>
+    </div>
+    <div class="tl-month" id="tl6">
+      <div class="tl-dot" style="--c:#9b4dff"></div>
+      <div class="tl-card">
+        <div class="tl-mon-label">Month 6</div>
+        <h4>50-Unit Pilot Production</h4>
+        <ul>
+          <li>Incorporate field trial feedback</li>
+          <li>50-unit production run</li>
+          <li>Cost reduction to ₹6,000 BOM at volume</li>
+          <li>Revenue: 50 × ₹40,000 = ₹20 lakh</li>
+        </ul>
+        <div class="tl-cost">Budget: ₹3,82,500 (BOM for 50 units)</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 30-day plan -->
+  <div class="thirty-day">
+    <h3>⚡ First 30 Days — Start TODAY</h3>
+    <div class="thirty-grid">
+      <div class="thirty-card">
+        <div class="thirty-days">Day 1–3</div>
+        <h5>Buy Components</h5>
+        <p>₹15,000 total on Mouser India + Robu.in. 4× SPH0645 mics + STM32H743 Nucleo board + breadboard kit.</p>
+      </div>
+      <div class="thirty-card">
+        <div class="thirty-days">Day 4–7</div>
+        <h5>Prove TDOA Works</h5>
+        <p>Wire mics to STM32. Capture synchronized audio. Prove &lt;1μs sync. Record a clap → measure time difference.</p>
+      </div>
+      <div class="thirty-card">
+        <div class="thirty-days">Day 8–14</div>
+        <h5>GCC-PHAT Algorithm</h5>
+        <p>Adapt open-source GCC-PHAT from GitHub to STM32 HAL. Test bearing accuracy with handclaps at known angles.</p>
+      </div>
+      <div class="thirty-card">
+        <div class="thirty-days">Day 15–21</div>
+        <h5>Train ML Classifier</h5>
+        <p>Download GunshotDataset from Kaggle. Train on Google Colab (free). Export TF Lite. Deploy on STM32.</p>
+      </div>
+      <div class="thirty-card">
+        <div class="thirty-days">Day 22–30</div>
+        <h5>Register + Apply</h5>
+        <p>Register Pvt Ltd (free online, Startup India). Create iDEX profile. File provisional patent (₹1,750 only).</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ MARKET ═══ -->
+<section class="section dark" id="market">
+  <div class="sec-header">
+    <div class="sec-tag">Market & Revenue</div>
+    <h2>The Business Case</h2>
+    <p>1.4 million Indian Army soldiers. Every one needs this.</p>
+  </div>
+
+  <div class="market-layout">
+    <div class="market-funnel">
+      <div class="funnel-stage" style="--w:100%;--clr:#00e5ff">
+        <div class="fs-label">Total Addressable Market</div>
+        <div class="fs-val">14 lakh soldiers × ₹40,000 = <strong>₹5,600 crore</strong></div>
+      </div>
+      <div class="funnel-stage" style="--w:70%;--clr:#6c63ff">
+        <div class="fs-label">CAPF (CRPF, BSF, ITBP)</div>
+        <div class="fs-val">10 lakh personnel × ₹35,000 = <strong>₹3,500 crore</strong></div>
+      </div>
+      <div class="funnel-stage" style="--w:45%;--clr:#00e676">
+        <div class="fs-label">State Police (Urban deployment)</div>
+        <div class="fs-val">Pilot cities × ₹30,000 = <strong>₹500+ crore</strong></div>
+      </div>
+      <div class="funnel-stage" style="--w:25%;--clr:#ffd740">
+        <div class="fs-label">Export (Nepal, Sri Lanka, Vietnam)</div>
+        <div class="fs-val">Strategic partners = <strong>₹200–500 crore</strong></div>
+      </div>
+    </div>
+
+    <div class="revenue-phases">
+      <h3>Revenue by Phase</h3>
+      <div class="phase-rows" id="phase-rows"></div>
+
+      <div class="moat-box">
+        <h4>🔒 Competitive Moat</h4>
+        <div class="moat-item">
+          <span class="moat-icon">🌧️</span>
+          <div><strong>Indian Environment ML</strong><br/><span>Trained on monsoon, jungle, urban Indian noise — outperforms imported systems in Indian conditions</span></div>
+        </div>
+        <div class="moat-item">
+          <span class="moat-icon">🛰️</span>
+          <div><strong>NavIC Integration</strong><br/><span>US can deny GPS in conflict (Kargil 1999 precedent). NavIC cannot be denied to Indian forces.</span></div>
+        </div>
+        <div class="moat-item">
+          <span class="moat-icon">🔧</span>
+          <div><strong>Field Serviceability</strong><br/><span>Every part available at local Indian electronics shop. No import needed for repair or upgrade.</span></div>
+        </div>
+        <div class="moat-item">
+          <span class="moat-icon">💰</span>
+          <div><strong>Price Advantage</strong><br/><span>Army can equip 100 soldiers for cost of 1 imported Boomerang unit. Budget always wins procurement.</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- iDEX info -->
+  <div class="idex-banner">
+    <div class="idex-left">
+      <div class="idex-logo">iDEX</div>
+      <div>
+        <div class="idex-title">Defence India Startup Challenge (DISC)</div>
+        <div class="idex-sub">Government of India · Ministry of Defence</div>
+      </div>
+    </div>
+    <div class="idex-items">
+      <div class="idex-item"><span>💰</span> Up to ₹1.5 crore non-dilutive grant</div>
+      <div class="idex-item"><span>🤝</span> Direct access to Army/Navy evaluators</div>
+      <div class="idex-item"><span>⚡</span> Application → Grant in 3–4 months</div>
+      <div class="idex-item"><span>🏭</span> Path to production order without L1 tender</div>
+    </div>
+    <a href="https://idex.gov.in" target="_blank" class="idex-btn">Apply at idex.gov.in →</a>
+  </div>
+</section>
+
+</main>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-brand">🎯 AcouShield · Gunshot Detection Wearable</div>
+    <div class="footer-note">Indigenous Defence Technology · Made in India · iDEX Ready · NavIC Enabled</div>
+  </div>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>

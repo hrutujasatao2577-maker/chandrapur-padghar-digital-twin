@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TMA/ASW Intelligence Dashboard | Naval Analytics</title>
+  <meta name="description" content="Interactive dashboard visualizing Traditional Target Motion Analysis and AI/ML methods in Anti-Submarine Warfare (ASW)." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Background -->
+  <div class="bg-grid"></div>
+  <canvas id="sonar-bg" class="sonar-bg"></canvas>
+
+  <!-- Nav -->
+  <nav class="nav" id="main-nav">
+    <div class="nav-brand">
+      <div class="nav-sonar-icon">
+        <div class="pulse-ring"></div>
+        <div class="pulse-ring delay-1"></div>
+        <span class="sonar-dot"></span>
+      </div>
+      <span class="brand-text">TMA<span class="brand-accent">/ASW</span></span>
+    </div>
+    <ul class="nav-links">
+      <li><a href="#overview" class="nav-link active" id="nav-overview">Overview</a></li>
+      <li><a href="#traditional" class="nav-link" id="nav-traditional">Traditional</a></li>
+      <li><a href="#ai-ml" class="nav-link" id="nav-ai">AI/ML</a></li>
+      <li><a href="#comparison" class="nav-link" id="nav-comparison">Compare</a></li>
+      <li><a href="#pinns" class="nav-link" id="nav-pinns">PINNs</a></li>
+    </ul>
+    <div class="nav-status">
+      <span class="status-dot"></span>
+      <span class="status-text">ACTIVE</span>
+    </div>
+  </nav>
+
+  <main>
+    <!-- HERO -->
+    <section class="hero" id="overview">
+      <div class="hero-content">
+        <div class="hero-badge">
+          <span class="badge-icon">⚡</span>
+          Naval Intelligence Systems
+        </div>
+        <h1 class="hero-title">
+          Target Motion Analysis
+          <span class="hero-gradient-text">in Modern ASW</span>
+        </h1>
+        <p class="hero-subtitle">
+          From Kalman Filters to Physics-Informed Neural Networks — explore the evolution of Anti-Submarine Warfare technology through interactive visualizations.
+        </p>
+        <div class="hero-stats">
+          <div class="stat-card" id="stat-1">
+            <div class="stat-number" data-target="20">0</div>
+            <div class="stat-unit">%</div>
+            <div class="stat-label">Accuracy Improvement (PINNs Goal)</div>
+          </div>
+          <div class="stat-card" id="stat-2">
+            <div class="stat-number" data-target="8">0</div>
+            <div class="stat-unit">×</div>
+            <div class="stat-label">Sonobuoy Streams (AI System)</div>
+          </div>
+          <div class="stat-card" id="stat-3">
+            <div class="stat-number" data-target="5">0</div>
+            <div class="stat-unit">min</div>
+            <div class="stat-label">AI Retraining Time</div>
+          </div>
+          <div class="stat-card" id="stat-4">
+            <div class="stat-number" data-target="30">0</div>
+            <div class="stat-unit">+min</div>
+            <div class="stat-label">Particle Filter Compute Time</div>
+          </div>
+        </div>
+        <div class="hero-cta">
+          <a href="#traditional" class="btn-primary">Explore Methods</a>
+          <a href="#comparison" class="btn-secondary">See Comparison</a>
+        </div>
+      </div>
+      <div class="hero-visual">
+        <canvas id="bearing-canvas" width="480" height="480"></canvas>
+        <div class="canvas-label">Live Bearing Simulation</div>
+      </div>
+    </section>
+
+    <!-- TRADITIONAL TMA -->
+    <section class="section" id="traditional">
+      <div class="section-header">
+        <div class="section-tag">Traditional Methods</div>
+        <h2 class="section-title">Mathematical Approach to TMA</h2>
+        <p class="section-desc">Decades of proven filtering techniques and operator-driven analysis form the bedrock of submarine detection.</p>
+      </div>
+
+      <div class="cards-grid">
+        <!-- Kalman Filter -->
+        <div class="method-card" id="card-kalman">
+          <div class="card-header">
+            <div class="card-icon kalman-icon">
+              <svg viewBox="0 0 40 40" fill="none"><circle cx="20" cy="20" r="16" stroke="currentColor" stroke-width="2" stroke-dasharray="6 4"/><circle cx="20" cy="20" r="8" fill="currentColor" opacity="0.3"/><circle cx="20" cy="20" r="3" fill="currentColor"/></svg>
+            </div>
+            <div class="card-tag">Filter</div>
+          </div>
+          <h3 class="card-title">Extended Kalman Filter (EKF)</h3>
+          <p class="card-desc">The workhorse of TMA. Processes noisy bearing data through statistical models to produce the most probable track estimate.</p>
+          <div class="metric-bars">
+            <div class="metric-row">
+              <span class="metric-label">Speed</span>
+              <div class="bar-wrap"><div class="bar-fill green" style="--w: 95%"></div></div>
+              <span class="metric-val">⚡ Fractions of a sec</span>
+            </div>
+            <div class="metric-row">
+              <span class="metric-label">Accuracy</span>
+              <div class="bar-wrap"><div class="bar-fill yellow" style="--w: 60%"></div></div>
+              <span class="metric-val">⚠️ Moderate</span>
+            </div>
+            <div class="metric-row">
+              <span class="metric-label">Maneuver Handling</span>
+              <div class="bar-wrap"><div class="bar-fill red" style="--w: 30%"></div></div>
+              <span class="metric-val">❌ Poor</span>
+            </div>
+          </div>
+          <div class="card-tags-list">
+            <span class="tag">High Speed</span>
+            <span class="tag warn">Convergence Issues</span>
+            <span class="tag warn">Maneuvering Limitations</span>
+          </div>
+        </div>
+
+        <!-- Particle Filter -->
+        <div class="method-card" id="card-particle">
+          <div class="card-header">
+            <div class="card-icon particle-icon">
+              <svg viewBox="0 0 40 40" fill="none">
+                <circle cx="10" cy="10" r="3" fill="currentColor" opacity="0.9"/>
+                <circle cx="20" cy="7" r="2" fill="currentColor" opacity="0.7"/>
+                <circle cx="30" cy="12" r="3.5" fill="currentColor" opacity="0.8"/>
+                <circle cx="8" cy="25" r="2.5" fill="currentColor" opacity="0.6"/>
+                <circle cx="22" cy="28" r="3" fill="currentColor" opacity="0.9"/>
+                <circle cx="33" cy="27" r="2" fill="currentColor" opacity="0.7"/>
+                <circle cx="15" cy="35" r="3" fill="currentColor" opacity="0.8"/>
+              </svg>
+            </div>
+            <div class="card-tag">Filter</div>
+          </div>
+          <h3 class="card-title">Particle Filter</h3>
+          <p class="card-desc">More robust in complex non-linear scenarios and target maneuvering, but carries a heavy computational cost for real-time use.</p>
+          <div class="metric-bars">
+            <div class="metric-row">
+              <span class="metric-label">Speed</span>
+              <div class="bar-wrap"><div class="bar-fill red" style="--w: 15%"></div></div>
+              <span class="metric-val">🐢 30+ minutes</span>
+            </div>
+            <div class="metric-row">
+              <span class="metric-label">Accuracy</span>
+              <div class="bar-wrap"><div class="bar-fill green" style="--w: 82%"></div></div>
+              <span class="metric-val">✅ High</span>
+            </div>
+            <div class="metric-row">
+              <span class="metric-label">Maneuver Handling</span>
+              <div class="bar-wrap"><div class="bar-fill green" style="--w: 78%"></div></div>
+              <span class="metric-val">✅ Robust</span>
+            </div>
+          </div>
+          <div class="card-tags-list">
+            <span class="tag good">Robust</span>
+            <span class="tag good">Non-Linear</span>
+            <span class="tag warn">Real-Time Impractical</span>
+          </div>
+        </div>
+
+        <!-- Manual / 10-point divider -->
+        <div class="method-card" id="card-manual">
+          <div class="card-header">
+            <div class="card-icon manual-icon">
+              <svg viewBox="0 0 40 40" fill="none">
+                <line x1="5" y1="35" x2="35" y2="5" stroke="currentColor" stroke-width="2"/>
+                <line x1="5" y1="35" x2="22" y2="18" stroke="currentColor" stroke-width="2" opacity="0.6"/>
+                <line x1="5" y1="35" x2="28" y2="12" stroke="currentColor" stroke-width="2" opacity="0.4"/>
+                <circle cx="5" cy="35" r="3" fill="currentColor"/>
+              </svg>
+            </div>
+            <div class="card-tag">Manual</div>
+          </div>
+          <h3 class="card-title">10-Point Divider</h3>
+          <p class="card-desc">Operators manually plot bearing lines on a chart. Simple in concept, but highly subjective and dependent on operator skill and experience.</p>
+          <div class="metric-bars">
+            <div class="metric-row">
+              <span class="metric-label">Speed</span>
+              <div class="bar-wrap"><div class="bar-fill yellow" style="--w: 50%"></div></div>
+              <span class="metric-val">⏱️ Manual</span>
+            </div>
+            <div class="metric-row">
+              <span class="metric-label">Accuracy</span>
+              <div class="bar-wrap"><div class="bar-fill yellow" style="--w: 45%"></div></div>
+              <span class="metric-val">⚠️ Operator-Dependent</span>
+            </div>
+            <div class="metric-row">
+              <span class="metric-label">Training Required</span>
+              <div class="bar-wrap"><div class="bar-fill red" style="--w: 90%"></div></div>
+              <span class="metric-val">🎓 Extensive</span>
+            </div>
+          </div>
+          <div class="card-tags-list">
+            <span class="tag warn">Subjective</span>
+            <span class="tag warn">Human Error Risk</span>
+            <span class="tag">Battle-Tested</span>
+          </div>
+        </div>
+
+        <!-- LRT -->
+        <div class="method-card" id="card-lrt">
+          <div class="card-header">
+            <div class="card-icon lrt-icon">
+              <svg viewBox="0 0 40 40" fill="none">
+                <path d="M5 35 Q10 10 20 15 Q30 20 35 5" stroke="currentColor" stroke-width="2" fill="none"/>
+                <circle cx="20" cy="15" r="3" fill="currentColor"/>
+                <path d="M5 20 H35" stroke="currentColor" stroke-width="1" stroke-dasharray="3 3" opacity="0.5"/>
+              </svg>
+            </div>
+            <div class="card-tag">Physics</div>
+          </div>
+          <h3 class="card-title">Likelihood Ratio Tracker (LRT)</h3>
+          <p class="card-desc">Leverages physics-based acoustic propagation models to calculate detection probability. Powerful but computationally expensive.</p>
+          <div class="metric-bars">
+            <div class="metric-row">
+              <span class="metric-label">Physics Accuracy</span>
+              <div class="bar-wrap"><div class="bar-fill green" style="--w: 88%"></div></div>
+              <span class="metric-val">✅ High</span>
+            </div>
+            <div class="metric-row">
+              <span class="metric-label">Dynamic Adaptability</span>
+              <div class="bar-wrap"><div class="bar-fill red" style="--w: 25%"></div></div>
+              <span class="metric-val">❌ Limited</span>
+            </div>
+            <div class="metric-row">
+              <span class="metric-label">Compute Cost</span>
+              <div class="bar-wrap"><div class="bar-fill red" style="--w: 85%"></div></div>
+              <span class="metric-val">💰 Very High</span>
+            </div>
+          </div>
+          <div class="card-tags-list">
+            <span class="tag good">Physically Grounded</span>
+            <span class="tag warn">Speed-Limited</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- AI/ML SECTION -->
+    <section class="section dark-section" id="ai-ml">
+      <div class="section-header">
+        <div class="section-tag ai-tag">AI / ML Systems</div>
+        <h2 class="section-title">The New Breed of ASW Intelligence</h2>
+        <p class="section-desc">Deep learning, reinforcement learning, and physics-informed neural networks are redefining what's possible in submarine detection.</p>
+      </div>
+
+      <div class="ai-timeline">
+        <!-- Node 1 -->
+        <div class="timeline-node" id="tl-node-1">
+          <div class="node-dot"></div>
+          <div class="timeline-card">
+            <div class="tl-header">
+              <span class="tl-number">01</span>
+              <span class="tl-label">Sonobuoy AI</span>
+            </div>
+            <h3>AI Acoustic Data Processing</h3>
+            <p>Processes <strong>8 simultaneous sonobuoy data streams</strong> — double legacy capability. Deployed during RIMPAC 2026 exercises.</p>
+            <div class="tl-highlight">
+              <div class="highlight-item">
+                <div class="hi-val">8×</div>
+                <div class="hi-key">Parallel Streams</div>
+              </div>
+              <div class="highlight-item">
+                <div class="hi-val">&lt;5min</div>
+                <div class="hi-key">Retrain on New Signature</div>
+              </div>
+              <div class="highlight-item">
+                <div class="hi-val">2×</div>
+                <div class="hi-key">Legacy Capability</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Node 2 -->
+        <div class="timeline-node" id="tl-node-2">
+          <div class="node-dot"></div>
+          <div class="timeline-card">
+            <div class="tl-header">
+              <span class="tl-number">02</span>
+              <span class="tl-label">Reinforcement Learning</span>
+            </div>
+            <h3>Deep Reinforcement Learning TMA</h3>
+            <p>PPO-algorithm-based agent learns to estimate target speed and state directly from <strong>bearing-only data</strong>, reducing human dependency.</p>
+            <div class="algo-box">
+              <div class="algo-step">
+                <span class="algo-icon">📡</span>
+                <span>Noisy Bearing Input</span>
+              </div>
+              <div class="algo-arrow">→</div>
+              <div class="algo-step">
+                <span class="algo-icon">🧠</span>
+                <span>PPO Agent</span>
+              </div>
+              <div class="algo-arrow">→</div>
+              <div class="algo-step">
+                <span class="algo-icon">🎯</span>
+                <span>Target State Estimate</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Node 3 -->
+        <div class="timeline-node" id="tl-node-3">
+          <div class="node-dot"></div>
+          <div class="timeline-card pinns-card">
+            <div class="tl-header">
+              <span class="tl-number">03</span>
+              <span class="tl-label">🔬 FRONTIER</span>
+            </div>
+            <h3>Physics-Informed Neural Networks (PINNs)</h3>
+            <p>Combines deep learning with ocean physics models. Targets a <strong>20% accuracy improvement</strong> over current methods with a Generative Bayesian Physics-Informed Classifier.</p>
+            <div class="pinn-phases">
+              <div class="phase-item">
+                <div class="phase-icon">🔬</div>
+                <div class="phase-label">Phase I</div>
+                <div class="phase-desc">Proof of Concept<br/><small>20% accuracy target</small></div>
+              </div>
+              <div class="phase-arrow">▶</div>
+              <div class="phase-item">
+                <div class="phase-icon">🏗️</div>
+                <div class="phase-label">Phase II</div>
+                <div class="phase-desc">Full Prototype<br/><small>Navy integration</small></div>
+              </div>
+              <div class="phase-arrow">▶</div>
+              <div class="phase-item">
+                <div class="phase-icon">🚢</div>
+                <div class="phase-label">Phase III</div>
+                <div class="phase-desc">Deployment<br/><small>AN/SQQ-89 & UUVs</small></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- COMPARISON SECTION -->
+    <section class="section" id="comparison">
+      <div class="section-header">
+        <div class="section-tag">Analysis</div>
+        <h2 class="section-title">Method Comparison Matrix</h2>
+        <p class="section-desc">Side-by-side performance across key operational metrics.</p>
+      </div>
+
+      <div class="comparison-wrapper">
+        <!-- Radar Chart -->
+        <div class="radar-container">
+          <h3 class="chart-title">Performance Radar</h3>
+          <canvas id="radar-chart" width="400" height="400"></canvas>
+          <div class="radar-legend">
+            <span class="legend-item ekf"><span class="legend-dot"></span>EKF</span>
+            <span class="legend-item particle"><span class="legend-dot"></span>Particle Filter</span>
+            <span class="legend-item ai"><span class="legend-dot"></span>AI/ML</span>
+            <span class="legend-item pinns"><span class="legend-dot"></span>PINNs</span>
+          </div>
+        </div>
+
+        <!-- Table -->
+        <div class="table-container">
+          <table class="comparison-table" id="comparison-table">
+            <thead>
+              <tr>
+                <th>Method</th>
+                <th>Speed</th>
+                <th>Accuracy</th>
+                <th>Maneuver</th>
+                <th>Autonomy</th>
+                <th>Physics</th>
+                <th>Overall</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="method-name"><span class="method-badge ekf-badge">EKF</span></td>
+                <td><span class="score high">9/10</span></td>
+                <td><span class="score med">6/10</span></td>
+                <td><span class="score low">3/10</span></td>
+                <td><span class="score low">2/10</span></td>
+                <td><span class="score med">5/10</span></td>
+                <td><div class="overall-bar"><div class="ob-fill" style="--pct:50%"></div></div></td>
+              </tr>
+              <tr>
+                <td class="method-name"><span class="method-badge pf-badge">Particle Filter</span></td>
+                <td><span class="score low">2/10</span></td>
+                <td><span class="score high">8/10</span></td>
+                <td><span class="score high">8/10</span></td>
+                <td><span class="score low">3/10</span></td>
+                <td><span class="score med">6/10</span></td>
+                <td><div class="overall-bar"><div class="ob-fill" style="--pct:54%"></div></div></td>
+              </tr>
+              <tr>
+                <td class="method-name"><span class="method-badge manual-badge">10-Point</span></td>
+                <td><span class="score low">4/10</span></td>
+                <td><span class="score low">4/10</span></td>
+                <td><span class="score med">5/10</span></td>
+                <td><span class="score low">1/10</span></td>
+                <td><span class="score low">3/10</span></td>
+                <td><div class="overall-bar"><div class="ob-fill" style="--pct:34%"></div></div></td>
+              </tr>
+              <tr>
+                <td class="method-name"><span class="method-badge lrt-badge">LRT</span></td>
+                <td><span class="score med">5/10</span></td>
+                <td><span class="score high">8/10</span></td>
+                <td><span class="score low">4/10</span></td>
+                <td><span class="score low">3/10</span></td>
+                <td><span class="score high">9/10</span></td>
+                <td><div class="overall-bar"><div class="ob-fill" style="--pct:58%"></div></div></td>
+              </tr>
+              <tr>
+                <td class="method-name"><span class="method-badge drl-badge">DRL (PPO)</span></td>
+                <td><span class="score high">8/10</span></td>
+                <td><span class="score high">8/10</span></td>
+                <td><span class="score high">8/10</span></td>
+                <td><span class="score high">9/10</span></td>
+                <td><span class="score low">3/10</span></td>
+                <td><div class="overall-bar"><div class="ob-fill pf-fill" style="--pct:72%"></div></div></td>
+              </tr>
+              <tr class="best-row">
+                <td class="method-name"><span class="method-badge pinns-badge">PINNs (B-PIC)</span></td>
+                <td><span class="score high">8/10</span></td>
+                <td><span class="score high">9/10</span></td>
+                <td><span class="score high">9/10</span></td>
+                <td><span class="score high">8/10</span></td>
+                <td><span class="score high">9/10</span></td>
+                <td><div class="overall-bar"><div class="ob-fill best-fill" style="--pct:86%"></div></div></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- PINNS DEEP DIVE -->
+    <section class="section dark-section" id="pinns">
+      <div class="section-header">
+        <div class="section-tag pinns-tag">🔬 Deep Dive</div>
+        <h2 class="section-title">Physics-Informed Neural Networks</h2>
+        <p class="section-desc">The frontier of ASW intelligence — fusing ocean physics with deep learning for unprecedented accuracy and speed.</p>
+      </div>
+
+      <div class="pinns-layout">
+        <!-- Architecture diagram -->
+        <div class="arch-diagram" id="arch-diagram">
+          <h3 class="arch-title">B-PIC Network Architecture</h3>
+          <div class="arch-flow">
+            <div class="arch-node input-node" id="an-1">
+              <div class="arch-node-icon">📡</div>
+              <div class="arch-node-label">Sonar Input</div>
+              <div class="arch-node-desc">Bearing angles, time series, acoustic signatures</div>
+            </div>
+            <div class="arch-connector"></div>
+            <div class="arch-node physics-node" id="an-2">
+              <div class="arch-node-icon">🌊</div>
+              <div class="arch-node-label">Physics Layer</div>
+              <div class="arch-node-desc">Ocean propagation, thermocline, acoustic models</div>
+            </div>
+            <div class="arch-connector"></div>
+            <div class="arch-node nn-node" id="an-3">
+              <div class="arch-node-icon">🧠</div>
+              <div class="arch-node-label">Neural Network</div>
+              <div class="arch-node-desc">Deep learning on physics-constrained features</div>
+            </div>
+            <div class="arch-connector"></div>
+            <div class="arch-node bayesian-node" id="an-4">
+              <div class="arch-node-icon">📊</div>
+              <div class="arch-node-label">Bayesian Classifier</div>
+              <div class="arch-node-desc">Generative probabilistic state estimation</div>
+            </div>
+            <div class="arch-connector"></div>
+            <div class="arch-node output-node" id="an-5">
+              <div class="arch-node-icon">🎯</div>
+              <div class="arch-node-label">Track Output</div>
+              <div class="arch-node-desc">Speed, course, position with uncertainty bounds</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SBIR Roadmap -->
+        <div class="sbir-roadmap">
+          <h3 class="arch-title">SBIR Programme Roadmap</h3>
+          <div class="roadmap-phases">
+            <div class="roadmap-phase" id="rp-1">
+              <div class="rp-badge">Phase I</div>
+              <h4>Proof of Concept</h4>
+              <ul class="rp-list">
+                <li>Develop initial B-PIC architecture</li>
+                <li>Validate on simulated ocean data</li>
+                <li>Target: <strong>20% accuracy improvement</strong></li>
+                <li>Over current EKF/Particle Filter baselines</li>
+              </ul>
+              <div class="rp-status active">In Progress</div>
+            </div>
+            <div class="roadmap-connector"></div>
+            <div class="roadmap-phase" id="rp-2">
+              <div class="rp-badge phase-2">Phase II</div>
+              <h4>Full Prototype</h4>
+              <ul class="rp-list">
+                <li>Build production-ready prototype</li>
+                <li>Navy system integration testing</li>
+                <li>Real-world acoustic data validation</li>
+                <li>Hardening for operational environments</li>
+              </ul>
+              <div class="rp-status upcoming">Upcoming</div>
+            </div>
+            <div class="roadmap-connector"></div>
+            <div class="roadmap-phase" id="rp-3">
+              <div class="rp-badge phase-3">Phase III</div>
+              <h4>Deployment</h4>
+              <ul class="rp-list">
+                <li><strong>AN/SQQ-89</strong> surface ship integration</li>
+                <li>USV (Unmanned Surface Vehicle) deployment</li>
+                <li>UUV (Unmanned Underwater Vehicle) use</li>
+                <li>Fleet-wide transition</li>
+              </ul>
+              <div class="rp-status future">Future</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Key advantages -->
+      <div class="advantages-grid">
+        <div class="adv-card">
+          <div class="adv-icon">⚡</div>
+          <h4>Speed of EKF</h4>
+          <p>Near-real-time computation by embedding physics into the network, removing brute-force simulation overhead.</p>
+        </div>
+        <div class="adv-card">
+          <div class="adv-icon">🎯</div>
+          <h4>Accuracy of Physics</h4>
+          <p>Physics constraints prevent the neural network from producing physically impossible track solutions.</p>
+        </div>
+        <div class="adv-card">
+          <div class="adv-icon">🔄</div>
+          <h4>Adaptability of AI</h4>
+          <p>Can generalize to unseen acoustic signatures and environmental conditions through learned representations.</p>
+        </div>
+        <div class="adv-card">
+          <div class="adv-icon">📊</div>
+          <h4>Uncertainty Quantification</h4>
+          <p>Bayesian component provides calibrated confidence intervals — critical for operator decision-making.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <div class="footer-content">
+        <div class="footer-brand">
+          <div class="nav-sonar-icon small">
+            <span class="sonar-dot"></span>
+          </div>
+          <span>TMA/ASW Intelligence Dashboard</span>
+        </div>
+        <p class="footer-note">Naval Analytics Platform · Visualizing the future of Anti-Submarine Warfare</p>
+        <p class="footer-credits">Built with AI × Ocean Physics Intelligence</p>
+      </div>
+    </footer>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
